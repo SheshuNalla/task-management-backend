@@ -99,4 +99,26 @@ export const authService = {
       expiresAt: data.session.expires_at,
     };
   },
+  async logout(refreshToken: string, accessToken: string) {
+  const authClient = createAuthClient();
+
+  const { error: sessionError } = await authClient.auth.setSession({
+    access_token: accessToken,
+    refresh_token: refreshToken,
+  });
+
+  if (sessionError) {
+    throw new Error("Unable to restore session for logout");
+  }
+
+  const { error } = await authClient.auth.signOut({
+    scope: "local",
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return { success: true };
+},
 };

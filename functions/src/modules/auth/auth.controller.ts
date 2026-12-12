@@ -2,7 +2,8 @@
 import type { Request, Response, NextFunction } from "express";
 
 import { authService } from "./auth.service.js";
-import { loginSchema, registerSchema } from "./auth.schema.js";
+import { loginSchema, registerSchema, logoutSchema } from "./auth.schema.js";
+import { AppError } from "../../utils/app-error.js";
 
 export const authController = {
   async register(req: Request, res: Response, next: NextFunction) {
@@ -54,4 +55,31 @@ export const authController = {
       next(error);
     }
   },
+  async logout(req: Request, res: Response, next: NextFunction) {
+  try {
+    const parsed = logoutSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      throw new AppError(400, parsed.error.message);
+    }
+
+    const authHeader = req.headers.authorization;
+    const accessToken = authHeader?.startsWith("Bearer ")
+      ? authHeader.slice(7)
+      : undefined;
+
+    if (!accessToken) {
+      throw new AppError(401, "Authentication token is required");
+    }
+
+    await authService.logout(parsed.data.refreshToken, accessToken);
+
+    res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+},
 };
