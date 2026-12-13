@@ -1,3 +1,4 @@
+
 import { and, eq, desc } from "drizzle-orm";
 
 import { db } from "../../db/index.js";
@@ -72,6 +73,20 @@ export const tasksService = {
   },
 
   async assign(id: string, input: AssignTaskInput) {
+    const [existingTask] = await db
+      .select()
+      .from(tasks)
+      .where(eq(tasks.id, id))
+      .limit(1);
+
+    if (!existingTask) {
+      throw new AppError(404, "Task not found");
+    }
+
+    if (existingTask.status === "completed") {
+      throw new AppError(400, "Completed tasks cannot be reassigned");
+    }
+
     const [member] = await db
       .select()
       .from(profiles)
@@ -96,10 +111,6 @@ export const tasksService = {
       .where(eq(tasks.id, id))
       .returning();
 
-    if (!task) {
-      throw new AppError(404, "Task not found");
-    }
-
     return task;
   },
 
@@ -111,8 +122,8 @@ export const tasksService = {
     const task = await this.getById(id, user);
 
     const allowedTransitions: Record<string, string | null> = {
-      backlog: "pending",
-      pending: "completed",
+      backlog: "in_progress",
+      in_progress: "completed",
       completed: null,
     };
 

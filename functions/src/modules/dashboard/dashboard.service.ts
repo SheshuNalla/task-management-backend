@@ -19,7 +19,7 @@ export const dashboardService = {
       (task) => task.status === "backlog",
     ).length;
     const pending = taskRecords.filter(
-      (task) => task.status === "pending",
+      (task) => task.status === "in_progress",
     ).length;
     const completed = taskRecords.filter(
       (task) => task.status === "completed",

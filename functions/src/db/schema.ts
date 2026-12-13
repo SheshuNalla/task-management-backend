@@ -22,7 +22,7 @@ export const userRoleEnum = pgEnum("user_role", [
 // Task workflow statuses.
 export const taskStatusEnum = pgEnum("task_status", [
   "backlog",
-  "pending",
+  "in_progress",
   "completed",
 ]);
 

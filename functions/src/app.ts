@@ -7,12 +7,18 @@ import tasksRoutes from "./modules/tasks/tasks.routes.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 import swaggerUi from "swagger-ui-express";
 import { openApiSpec } from "./config/swagger.js";
+import cors from "cors";
 
 const app = express();
 app.use("/api/auth", authRoutes);
 
 // Global middleware
 app.use(express.json());
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
 // Swagger documentation
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 

@@ -11,7 +11,7 @@ export const assignTaskSchema = z.object({
 });
 
 export const updateTaskStatusSchema = z.object({
-  status: z.enum(["backlog", "pending", "completed"]),
+  status: z.enum(["backlog", "in_progress", "completed"]),
 });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
